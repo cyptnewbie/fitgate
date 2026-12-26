@@ -28,7 +28,7 @@ Live Clothsy try-on the moment the key lands, real catalog feeds, and return-rat
 Cloudflare Workers, JavaScript, Clothsy AI Try-On API (mock mode pending key), HTML/CSS
 
 ## Try it out
-- Live demo: <URL Worker permanen — isi sesudah deploy>
+- Live demo: https://cyptnewbie.github.io/fitgate/ (Pages, client-side mock fallback) · Repo: https://github.com/cyptnewbie/fitgate
 - Video: <URL YouTube — isi 28 Des>
 
 ## Honest status note (keep in submission)
