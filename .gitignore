@@ -1,0 +1,5 @@
+api-key.json
+.wrangler/
+dist/
+node_modules/
+.dev.vars

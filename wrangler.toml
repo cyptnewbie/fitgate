@@ -1,0 +1,12 @@
+name = "fitgate"
+main = "src/worker.js"
+compatibility_date = "2026-12-22"
+
+[assets]
+directory = "./public"
+
+[vars]
+MOCK = "1"
+DAILY_TRYON_CAP = "20"
+# CLOTHY_API_KEY: set via `wrangler secret put CLOTHY_API_KEY` only.
+# Never commit the key value. Local copy (when it arrives): api-key.json chmod 600.
