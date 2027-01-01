@@ -6,31 +6,35 @@ and a budget: FitGate scores a 12-item catalog, applies hard flags
 spends virtual try-on credits only on the top 3 survivors. Every verdict
 card carries its reasons, size advice, budget left, and try-on latency.
 
-Built for **HackTheFashion Global'26** (Devpost). Submission not yet sent —
-this repo is the public interim demo.
+Built for **HackTheFashion Global'26** (Devpost), submitted 27 Dec 2026,
+editable until 22 Jan 2027 06:45 WIB.
 
 ## Live demo
 
-**https://cyptnewbie.github.io/fitgate/** — GitHub Pages, client-side
-**mock fallback** (Pages has no `/api`, so the same screening logic runs in
-the browser and try-on results are labelled mock; 0 credits spent).
+**Live Worker demo: https://fitgate.charm-tip.workers.dev/** — real Clothsy
+try-on (`GET /api/health` → `{"mode":"live"}`), verified 1 Jan 2027 with
+exactly one test try-on (Linen Blazer on the built-in stock model,
+3.44 s API latency, result photo returned). 200 try-ons granted; daily cap
+30 + per-visitor cap 6 preserve credits for judging.
 
-## Honest status: mock mode
+**Mirror: https://cyptnewbie.github.io/fitgate/** — GitHub Pages has no
+`/api`, so the mirror runs the same screening logic client-side with
+honestly-labelled mock try-on (0 credits spent there).
 
-The organizer's Clothsy try-on API is halted and our hackathon API key has
-not been issued yet, so the demo runs in honestly-labelled **mock mode**
-end-to-end: screening → verdict → sequential try-on with displayed latency.
-Mock results are marked in the UI wherever they appear. The moment the key
-lands, one server-side secret flips the Worker to live Clothsy calls
-(upload → `POST /tryons` with `consent:true` → poll). No credits were
-burned while waiting.
+## Honest status: live
+
+The organizer issued the key on 1 Jan 2027 (200 try-ons, double the
+announced 100, as downtime compensation). The Worker uploads the built-in
+adult stock-model photo server-side, then calls `POST /tryons/sync` with
+`consent:true` and the catalog garment photo URL per item. The key lives
+only as the `CLOTHSY_API_KEY` Worker secret.
 
 ## Architecture
 
 - **Cloudflare Workers** (free tier) — the Clothsy API key lives
   server-side as the `CLOTHY_API_KEY` Worker secret, never in the browser
   or this repo. Per-visitor rate limit (6 try-ons/day) plus a global daily
-  cap (20) protect the 100 hackathon credits so judges always have some left.
+  cap (20) protect the 200 hackathon credits so judges always have some left.
 - `src/screening.js` — pure, unit-tested agent logic: hard flags beat the
   radar score, exactly like a scam gate. A flagged item is NO-GO no matter
   how good it looks.
@@ -53,8 +57,8 @@ npx wrangler dev                    # local Worker + UI (mock mode)
 
 ```bash
 npx wrangler deploy
-npx wrangler secret put CLOTHY_API_KEY   # paste the organizer key; never commit it
-# then set MOCK = "0" in wrangler.toml [vars] and redeploy
+npx wrangler secret put CLOTHSY_API_KEY   # paste the organizer key; never commit it
+# MOCK = "0" in wrangler.toml [vars] (already set for live)
 ```
 
 The key must only ever exist as a Worker secret (and, locally, in a

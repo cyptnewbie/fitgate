@@ -1,9 +1,9 @@
-// FitGate Worker — Clothsy key stays server-side (secret CLOTHY_API_KEY).
+// FitGate Worker — Clothsy key stays server-side (secret CLOTHSY_API_KEY).
 // Mock mode when key absent or MOCK=1, so build/video flow works pre-key.
 // Guard rails: consent gate, per-IP rate limit, daily cap (credits for judges).
 import { screenCatalog, CATALOG } from './screening.js';
 
-const CLOTHY = 'https://api.clothsyai.fabricvton.com/api/v1';
+const CLOTHSY = 'https://api.clothsyai.fabricvton.com/api/v1';
 let dayCount = 0, dayStamp = '';
 const ipHits = new Map();
 
@@ -20,7 +20,7 @@ function rollDay() {
 
 function guard(request, env) {
   rollDay();
-  const cap = Number(env.DAILY_TRYON_CAP || 20); // preserve 100 credits for judges
+  const cap = Number(env.DAILY_TRYON_CAP || 20); // preserve credits for judges
   if (dayCount >= cap) return 'daily try-on cap reached — credits preserved for judging';
   const ip = request.headers.get('cf-connecting-ip') || 'local';
   const hits = (ipHits.get(ip) || 0) + 1; ipHits.set(ip, hits);
@@ -28,27 +28,53 @@ function guard(request, env) {
   return null;
 }
 
-async function clothsyTryOn(env, { personImageId, garmentImageId, title }) {
+// Live API per organiser email 1 Jan 2027: upload person photo -> img_ id,
+// POST /tryons/sync camelCase, garment as image URL, Idempotency-Key required.
+// One finished picture = 1 try-on (200 granted, verified live 1 Jan 2027).
+let personCache = { id: null, expiresAt: 0 };
+async function stockPersonId(request, env) {
+  if (personCache.id && Date.now() < personCache.expiresAt - 3600e3) return personCache.id;
+  const origin = new URL(request.url).origin;
+  const imgRes = env.ASSETS
+    ? await env.ASSETS.fetch(new Request(origin + '/model.jpg'))
+    : await fetch(origin + '/model.jpg');
+  if (!imgRes.ok) throw new Error('stock model photo unavailable');
+  const form = new FormData();
+  form.append('file', new Blob([await imgRes.arrayBuffer()], { type: 'image/jpeg' }), 'model.jpg');
+  const up = await fetch(`${CLOTHSY}/images`, {
+    method: 'POST', headers: { authorization: `Bearer ${env.CLOTHSY_API_KEY}` }, body: form,
+  });
+  if (!up.ok) throw new Error(`clothsy upload ${up.status}`);
+  const j = await up.json();
+  personCache = { id: j.id, expiresAt: Date.parse(j.expiresAt || '') || Date.now() + 12 * 3600e3 };
+  return j.id;
+}
+async function clothsyTryOn(request, env, item) {
   const t0 = Date.now();
-  const auth = { authorization: `Bearer ${env.CLOTHY_API_KEY}` };
-  const res = await fetch(`${CLOTHY}/tryons`, {
+  const personImageId = await stockPersonId(request, env);
+  const garmentImageUrl = new URL(request.url).origin + '/garments/' + item.id + '.jpg';
+  const res = await fetch(`${CLOTHSY}/tryons/sync`, {
     method: 'POST',
-    headers: { ...auth, 'content-type': 'application/json' },
-    body: JSON.stringify({ person_image_id: personImageId, garment_image_id: garmentImageId, consent: true, title }),
+    headers: {
+      authorization: `Bearer ${env.CLOTHSY_API_KEY}`,
+      'content-type': 'application/json',
+      'idempotency-key': crypto.randomUUID(),
+    },
+    body: JSON.stringify({ personImageId, garmentImageUrl, consent: true, title: item.name }),
   });
   if (!res.ok) throw new Error(`clothsy ${res.status}`);
-  let job = await res.json();
-  while (job.status !== 'succeeded' && job.status !== 'failed' && Date.now() - t0 < 55000) {
-    await new Promise(r => setTimeout(r, 2500));
-    job = await (await fetch(`${CLOTHY}/tryons/${job.id}`, { headers: auth })).json();
-  }
-  return { status: job.status, resultUrl: job.result_url || job.output_url || null, latencyMs: Date.now() - t0 };
+  const job = await res.json();
+  return {
+    status: job.status || 'succeeded',
+    resultUrl: job.resultUrl || job.result_url || job.outputUrl || job.output_url || job.imageUrl || null,
+    latencyMs: Date.now() - t0,
+  };
 }
 
 export default {
   async fetch(request, env = {}) {
     const url = new URL(request.url);
-    const live = Boolean(env.CLOTHY_API_KEY) && env.MOCK !== '1';
+    const live = Boolean(env.CLOTHSY_API_KEY) && env.MOCK !== '1';
 
     if (url.pathname === '/api/health') return json({ ok: true, mode: live ? 'live' : 'mock' });
 
@@ -75,11 +101,11 @@ export default {
         return json({
           mock: true, status: 'succeeded', itemId: item.id, category: item.category,
           color: item.color, latencyMs: Date.now() - t0,
-          note: 'mock mode — live Clothsy key pending',
+          note: 'mock mode — static fallback, live demo on the Worker URL',
         });
       }
       try {
-        return json({ mock: false, itemId: item.id, ...(await clothsyTryOn(env, body)) });
+        return json({ mock: false, itemId: item.id, ...(await clothsyTryOn(request, env, item)) });
       } catch (e) {
         return json({ error: String(e.message || e) }, 502);
       }

@@ -6,7 +6,7 @@ compatibility_date = "2026-12-22"
 directory = "./public"
 
 [vars]
-MOCK = "1"
-DAILY_TRYON_CAP = "20"
+MOCK = "0"
+DAILY_TRYON_CAP = "30"
 # CLOTHY_API_KEY: set via `wrangler secret put CLOTHY_API_KEY` only.
 # Never commit the key value. Local copy (when it arrives): api-key.json chmod 600.

@@ -3,16 +3,16 @@
 export const CATALOG = [
   { id:'linen-blazer', name:'Linen Blazer', category:'jacket', price:89, occasion:['work','event'], fitRisk:0.25, returnRisk:0.2, color:'#c9b48a', sizes:['S','M','L','XL'] },
   { id:'slim-jeans', name:'Slim Stretch Jeans', category:'pants', price:59, occasion:['casual','work'], fitRisk:0.55, returnRisk:0.45, color:'#3b5bdb', sizes:['30','32','34','36'] },
-  { id:'satin-dress', name:'Satin Slip Dress', category:'dress', price:119, occasion:['event'], fitRisk:0.7, returnRisk:0.6, color:'#862e9c', sizes:['XS','S','M'] },
+  { id:'satin-dress', name:'Red Satin Dress', category:'dress', price:119, occasion:['event'], fitRisk:0.7, returnRisk:0.6, color:'#c92a2a', sizes:['XS','S','M'] },
   { id:'oxford-shirt', name:'Oxford Shirt', category:'shirt', price:49, occasion:['work','casual'], fitRisk:0.2, returnRisk:0.15, color:'#a5d8ff', sizes:['S','M','L','XL','XXL'] },
   { id:'cargo-pants', name:'Cargo Pants', category:'pants', price:69, occasion:['casual'], fitRisk:0.35, returnRisk:0.3, color:'#5c6b4c', sizes:['S','M','L'] },
   { id:'wool-coat', name:'Wool Overcoat', category:'jacket', price:189, occasion:['work','event'], fitRisk:0.4, returnRisk:0.35, color:'#343a40', sizes:['M','L','XL'] },
-  { id:'knit-sweater', name:'Knit Sweater', category:'shirt', price:79, occasion:['casual','work'], fitRisk:0.3, returnRisk:0.25, color:'#e8590c', sizes:['S','M','L','XL'] },
-  { id:'pleated-skirt', name:'Pleated Midi Skirt', category:'skirt', price:65, occasion:['event','casual'], fitRisk:0.45, returnRisk:0.4, color:'#f06595', sizes:['XS','S','M','L'] },
+  { id:'knit-sweater', name:'Pink Knit Sweater', category:'shirt', price:79, occasion:['casual','work'], fitRisk:0.3, returnRisk:0.25, color:'#e599f7', sizes:['S','M','L','XL'] },
+  { id:'pleated-skirt', name:'Gold Sequin Skirt', category:'skirt', price:65, occasion:['event','casual'], fitRisk:0.45, returnRisk:0.4, color:'#e6b800', sizes:['XS','S','M','L'] },
   { id:'denim-jacket', name:'Denim Jacket', category:'jacket', price:99, occasion:['casual'], fitRisk:0.3, returnRisk:0.2, color:'#1971c2', sizes:['S','M','L','XL'] },
   { id:'tailored-trousers', name:'Tailored Trousers', category:'pants', price:75, occasion:['work','event'], fitRisk:0.5, returnRisk:0.42, color:'#212529', sizes:['30','32','34'] },
-  { id:'graphic-tee', name:'Graphic Tee', category:'shirt', price:29, occasion:['casual'], fitRisk:0.15, returnRisk:0.1, color:'#ffd43b', sizes:['S','M','L','XL'] },
-  { id:'evening-gown', name:'Evening Gown', category:'dress', price:249, occasion:['event'], fitRisk:0.8, returnRisk:0.7, color:'#0b7285', sizes:['XS','S'] },
+  { id:'graphic-tee', name:'Black Tee', category:'shirt', price:29, occasion:['casual'], fitRisk:0.15, returnRisk:0.1, color:'#212529', sizes:['S','M','L','XL'] },
+  { id:'evening-gown', name:'White Evening Gown', category:'dress', price:249, occasion:['event'], fitRisk:0.8, returnRisk:0.7, color:'#e9ecef', sizes:['XS','S'] },
 ];
 
 const pct = x => Math.round(x * 100);
